@@ -1,0 +1,18 @@
+{
+  "name": "cognito-federation-hub-sample",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Reference demo that signs in through Amazon Cognito managed login and validates the issued JWTs.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "jose": "^5.9.6"
+  }
+}

@@ -1,0 +1,25 @@
+# Copy values you want to override into a gitignored terraform.tfvars file,
+# or export them as TF_VAR_<name>. Do not commit real client secrets.
+# Leaving the enable_* flags false creates the user pool, domain, app client,
+# groups, and trigger functions with no external IdP.
+
+aws_region    = "us-east-1"
+name_prefix   = "federation-hub"
+domain_prefix = "change-me-federation-hub"
+
+# enable_okta        = false
+# okta_issuer_url    = "https://your-org.okta.com/oauth2/default"
+# okta_client_id     = ""
+# Set the secret in the environment instead of this file:
+#   export TF_VAR_okta_client_secret='...'
+
+# enable_entra         = false
+# entra_metadata_url   = "https://login.microsoftonline.com/<tenant-id>/federationmetadata/2007-06/federationmetadata.xml?appid=<app-id>"
+
+# enable_google        = false
+# google_client_id     = ""
+#   export TF_VAR_google_client_secret='...'
+
+enable_okta   = false
+enable_entra  = false
+enable_google = false

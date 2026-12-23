@@ -1,6 +1,6 @@
 # Configure Microsoft Entra ID
 
-Entra ID is a SAML 2.0 identity provider. Cognito is the service provider. The sample app never posts to Entra.
+Entra ID is a SAML 2.0 identity provider. Cognito is the service provider. The sample app never posts to Entra. The hub design is in [architecture.md](architecture.md). Deploy steps are in the [README](../README.md).
 
 Use these Terraform outputs:
 
@@ -71,7 +71,7 @@ The metadata URL is not a client secret, but it identifies the tenant and the en
 ## 6. Sign-in check
 
 1. Apply Terraform. `idp_identifiers` defaults to `entra`.
-2. Create the native user as described in the README, with the same email the SAML assertion will send and with `email_verified=true` on that native user.
+2. Create the native user as described in the [README](../README.md), with the same email the SAML assertion will send and with `email_verified=true` on that native user.
 3. In the sample app, choose **Continue with entra**.
 4. Entra should authenticate the user and post back to `/saml2/idpresponse`. The app then shows the native user’s `sub` when linking succeeded, plus any allowed groups and the `roles` claim.
 

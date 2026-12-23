@@ -2,37 +2,15 @@
 
 This is a reference design for an Amazon Cognito user pool used as a federation hub. The pool is the application’s OpenID Connect provider. Okta (OIDC), Microsoft Entra ID (SAML 2.0), and optional Google sign-in are upstream identity providers. The sample application only talks to Cognito.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant App as Sample app
-    participant Cognito as Amazon Cognito
-    participant IdP as Okta or Entra ID
-    participant Pre as Pre sign-up Lambda
-    participant Token as Pre token Lambda
+Setup for each provider is in [okta.md](okta.md), [entra.md](entra.md), and [google.md](google.md). Deploy and run steps are in the [README](../README.md).
 
-    User->>App: Open a sign-in link
-    App->>User: Redirect to /oauth2/authorize with PKCE, state, nonce, and idp_identifier
-    User->>Cognito: GET /oauth2/authorize
-    Cognito->>IdP: Redirect to the IdP
-    IdP->>User: Authenticate
-    alt Okta OIDC
-        IdP->>Cognito: Authorization code at /oauth2/idpresponse
-    else Entra SAML
-        IdP->>Cognito: SAML response at /saml2/idpresponse
-    end
-    opt First sign-in for this federated identity
-        Cognito->>Pre: PreSignUp_ExternalProvider
-        Pre->>Cognito: AdminLinkProviderForUser when one verified native user matches
-    end
-    Cognito->>Token: TokenGeneration_HostedAuth
-    Token->>Cognito: Add the roles claim and replace cognito:groups
-    Cognito->>App: Redirect to the app callback with an authorization code
-    App->>Cognito: POST /oauth2/token with code_verifier
-    Cognito->>App: ID token, access token, and refresh token
-    App->>App: Verify signature, issuer, token use, client, expiry, and nonce
-    App->>User: Show verified claims
-```
+![Reference architecture for the Cognito federation hub](diagrams/architecture.png)
+
+[Editable draw.io source](diagrams/architecture.drawio)
+
+![Sign-in flow through the sample app, Cognito, and the upstream IdP](diagrams/sign-in-flow.png)
+
+[Editable draw.io source](diagrams/sign-in-flow.drawio)
 
 `idp_identifier` does not render the managed login chooser. Cognito’s authorize endpoint redirects straight to the matching SAML or OIDC provider. Omitting the hint is what shows managed login. Google is a social provider, so the sample selects it with `identity_provider=Google` instead of `idp_identifier`.
 
@@ -53,6 +31,10 @@ The issuer is not the prefix domain. The sample rejects a token whose `iss` is t
 
 ## Link decision
 
+![Account linking decision on first federated sign-in](diagrams/account-linking.png)
+
+[Editable draw.io source](diagrams/account-linking.drawio)
+
 On `PreSignUp_ExternalProvider` only:
 
 1. Parse `<ProviderName>_<subject>` with the configured provider names. The match is case sensitive, and the subject keeps any underscores.
@@ -67,6 +49,10 @@ On `PreSignUp_ExternalProvider` only:
 Later sign-ins of a linked identity do not invoke pre sign-up. They do invoke pre token generation.
 
 ## Token claims
+
+![How pool groups and IdP groups become token claims](diagrams/token-claims.png)
+
+[Editable draw.io source](diagrams/token-claims.drawio)
 
 The pre token function:
 

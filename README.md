@@ -4,41 +4,17 @@
 
 The pool is the application’s OIDC provider. The workforce IdPs stay upstream. The sample app never holds an Okta, Entra, or Google client secret.
 
+![Reference architecture for the Cognito federation hub](docs/diagrams/architecture.png)
+
+[Editable draw.io source](docs/diagrams/architecture.drawio)
+
 ## Sign-in flow
 
 `idp_identifier` on the authorize endpoint skips the managed login chooser and sends the browser to that SAML or OIDC provider. With no identifier and no `identity_provider`, the same endpoint shows managed login. Google is selected with `identity_provider=Google` because `idp_identifier` is for SAML and OIDC providers.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant App as Sample app
-    participant Cognito as Amazon Cognito
-    participant IdP as Okta or Entra ID
-    participant Pre as Pre sign-up Lambda
-    participant Token as Pre token Lambda
+![Sign-in flow through the sample app, Cognito, and the upstream IdP](docs/diagrams/sign-in-flow.png)
 
-    User->>App: Open a sign-in link
-    App->>User: Redirect to /oauth2/authorize with PKCE, state, nonce, and idp_identifier
-    User->>Cognito: GET /oauth2/authorize
-    Cognito->>IdP: Redirect to the IdP
-    IdP->>User: Authenticate
-    alt Okta OIDC
-        IdP->>Cognito: Authorization code at /oauth2/idpresponse
-    else Entra SAML
-        IdP->>Cognito: SAML response at /saml2/idpresponse
-    end
-    opt First sign-in for this federated identity
-        Cognito->>Pre: PreSignUp_ExternalProvider
-        Pre->>Cognito: AdminLinkProviderForUser when one verified native user matches
-    end
-    Cognito->>Token: TokenGeneration_HostedAuth
-    Token->>Cognito: Add the roles claim and replace cognito:groups
-    Cognito->>App: Redirect to the app callback with an authorization code
-    App->>Cognito: POST /oauth2/token with code_verifier
-    Cognito->>App: ID token, access token, and refresh token
-    App->>App: Verify signature, issuer, token use, client, expiry, and nonce
-    App->>User: Show verified claims
-```
+[Editable draw.io source](docs/diagrams/sign-in-flow.drawio)
 
 More detail, including the link decision and the claim names, is in [docs/architecture.md](docs/architecture.md).
 
@@ -62,7 +38,7 @@ More detail, including the link decision and the claim names, is in [docs/archit
 
 **Groups in the token are not group membership writes.** IdP group attributes are mapped to `custom:idp_groups`. The pre token function copies allowlisted names into `cognito:groups` for that token only. It does not call `AdminAddUserToGroup`. Example pool groups (`admins`, `engineers`, `readers`) are created empty. `roles` is an application claim derived from `group_role_map`. It is not `cognito:roles`, which Cognito reserves for IAM role ARNs on groups. This module attaches no such ARNs.
 
-**Python functions, unzipped of dependencies.** The Lambda Python 3.12 runtime includes boto3. Terraform zips the single source file with the archive provider. There is no vendored SDK in git.
+**Python functions with no extra dependencies.** The Lambda Python 3.12 runtime includes boto3. Terraform zips the single source file with the archive provider. There is no vendored SDK in git.
 
 **The sample checks JWTs itself.** A redirect back to the callback is not authentication. The app exchanges the code, then checks RS256 against the pool JWKS, plus `iss`, `exp`, `token_use`, the ID token `aud`, the access token `client_id`, and the `nonce`.
 
@@ -100,6 +76,7 @@ A higher-assurance link would require the person to sign in as the native user b
 | `docs/entra.md` | Entra SAML setup |
 | `docs/google.md` | Optional Google provider |
 | `docs/architecture.md` | Endpoints, link rules, and claims |
+| `docs/diagrams/` | Editable draw.io diagrams and the PNG renders used above |
 
 ## Deploy the reference stack
 

@@ -18,16 +18,45 @@ def test_license_is_mit():
 
 def test_readme_marks_the_project_as_a_reference_demo_and_documents_the_flow():
     text = (ROOT / "README.md").read_text()
+    architecture = (ROOT / "docs" / "architecture.md").read_text()
     lowered = text.lower()
     assert "reference" in lowered
     assert "demo" in lowered
-    assert "sequenceDiagram" in text
+    assert "```mermaid" not in text
+    assert "```mermaid" not in architecture
+    assert "docs/diagrams/architecture.png" in text
+    assert "docs/diagrams/sign-in-flow.png" in text
+    assert "docs/diagrams/architecture.drawio" in text
+    assert "docs/diagrams/sign-in-flow.drawio" in text
+    assert "diagrams/account-linking.png" in architecture
+    assert "diagrams/token-claims.png" in architecture
     assert "/saml2/idpresponse" in text
     assert "/oauth2/idpresponse" in text
     assert "idp_identifier" in text
     assert "AdminLinkProviderForUser" in text
     for phrase in ("99.9%", "reduces login", "faster than", "ms latency"):
         assert phrase not in lowered
+
+
+def test_drawio_diagrams_exist_and_use_native_stencils():
+    diagrams = {
+        "architecture": ("mxgraph.aws4.resourceIcon", "mxgraph.azure.azure_active_directory"),
+        "sign-in-flow": ("mxgraph.aws4.resourceIcon", "mxgraph.office.users.user"),
+        "account-linking": ("mxgraph.aws4.resourceIcon",),
+        "token-claims": ("mxgraph.aws4.resourceIcon", "mxgraph.office.security.token"),
+    }
+    for name, needles in diagrams.items():
+        source = ROOT / "docs" / "diagrams" / f"{name}.drawio"
+        render = ROOT / "docs" / "diagrams" / f"{name}.png"
+        assert source.is_file()
+        assert render.is_file()
+        xml = source.read_text()
+        assert "mxfile" in xml
+        assert "image=http://" not in xml
+        assert "image=https://" not in xml
+        for needle in needles:
+            assert needle in xml
+        assert render.stat().st_size > 10_000
 
 
 def test_idp_docs_and_workflow_exist():

@@ -1,6 +1,6 @@
 # Configure Google
 
-Google is optional. The module uses Cognito’s built-in Google provider, whose provider name is `Google`. That name is not an `idp_identifier`. The authorize endpoint selects it with `identity_provider=Google`. AWS documents `idp_identifier` for SAML and OIDC providers.
+Google is optional. The module uses Cognito’s built-in Google provider, whose provider name is `Google`. That name is not an `idp_identifier`. The authorize endpoint selects it with `identity_provider=Google`. AWS documents `idp_identifier` for SAML and OIDC providers. The hub design is in [architecture.md](architecture.md). Deploy steps are in the [README](../README.md).
 
 Google’s OpenID profile does not include Workspace group membership. Users who sign in with Google get application groups only from Cognito group membership, not from a Google groups claim. This module does not map a groups claim for Google.
 

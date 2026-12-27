@@ -1,6 +1,6 @@
 # Configure Okta
 
-Okta is an OIDC identity provider in front of the user pool. Cognito, not the sample app, is the OIDC client. The sample app only redirects to Cognito.
+Okta is an OIDC identity provider in front of the user pool. Cognito, not the sample app, is the OIDC client. The sample app only redirects to Cognito. The hub design is in [architecture.md](architecture.md). Deploy steps are in the [README](../README.md).
 
 Use the Terraform outputs after apply:
 
@@ -75,7 +75,7 @@ Cognito builds the federated username from the OIDC `sub`, prefixed with the pro
 
 ## 6. Sign-in check
 
-1. Create a confirmed native user whose `email` matches the Okta user’s email and whose `email_verified` attribute is `true`. Commands are in the README.
+1. Create a confirmed native user whose `email` matches the Okta user’s email and whose `email_verified` attribute is `true`. Commands are in the [README](../README.md).
 2. Start the sample app and choose **Continue with okta**.
 3. The browser should leave Cognito for Okta without stopping on the managed login chooser, then return to `http://localhost:3000/callback`.
 4. The page shows one `sub`. A linked user keeps the native user’s `sub`. The ID token `identities` claim lists Okta.
